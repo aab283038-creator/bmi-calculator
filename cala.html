@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التحليل الصحي وحساب كتلة الجسم</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; }
+        .avatar-glow { filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.2)); }
+    </style>
+</head>
+<body class="bg-[#f8fafc] min-h-screen flex flex-col items-center justify-between p-4 md:p-8">
+
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl shadow-slate-100 border border-slate-100 overflow-hidden my-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+            
+            <div class="lg:col-span-5 p-6 md:p-8 bg-slate-50/60 border-l border-slate-100 flex flex-col justify-center">
+                <div class="mb-8">
+                    <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-600 px-3 py-1 rounded-full">النسخة الاحترافية العالمية</span>
+                    <h1 class="text-2xl font-black text-slate-800 mt-2 mb-1">التحليل الحيوي الذكي</h1>
+                    <p class="text-xs text-slate-400">منصة متكاملة لتحليل كتلة وتكوين الجسم وفقاً للمقاييس الطبية الدولية</p>
+                </div>
+
+                <form id="bmiForm" class="space-y-5">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5 flex justify-between">
+                                <span>الوزن الحالي</span>
+                                <span class="text-blue-600">كيلوجرام</span>
+                            </label>
+                            <input type="number" id="weight" step="0.1" required placeholder="مثال: 70"
+                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-center text-lg font-bold text-slate-700 shadow-2xs">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5 flex justify-between">
+                                <span>الطول الطبيعي</span>
+                                <span class="text-blue-600">بالأمتار</span>
+                            </label>
+                            <input type="number" id="height" step="0.01" required placeholder="مثال: 1.75"
+                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-center text-lg font-bold text-slate-700 shadow-2xs">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">الجنس (لتحليل عالي الدقة)</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 transition-all font-medium text-sm text-slate-600">
+                                    <input type="radio" name="gender" value="male" checked class="text-blue-600 focus:ring-blue-500"> ذكـر
+                                </label>
+                                <label class="border border-slate-200 rounded-xl p-2.5 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 transition-all font-medium text-sm text-slate-600">
+                                    <input type="radio" name="gender" value="female" class="text-pink-600 focus:ring-pink-500"> أنثى
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" 
+                        class="w-full bg-slate-900 hover:bg-black text-white font-bold py-4 rounded-xl shadow-lg transition-all cursor-pointer text-center text-sm tracking-wide flex items-center justify-center gap-2 mt-2">
+                        <i class="fa-solid fa-chart-simple"></i> تشغيل التحليل الشامل
+                    </button>
+                </form>
+
+                <div id="loading" class="hidden text-center my-6">
+                    <div class="inline-block animate-spin rounded-full h-6 w-6 border-3 border-blue-600 border-t-transparent"></div>
+                    <p class="text-[11px] text-slate-400 mt-2 font-medium">جاري معالجة القياسات وبناء المجسم البصري...</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 p-6 md:p-8 flex flex-col justify-center min-h-[450px]">
+                
+                <div id="welcomeState" class="text-center py-12 space-y-3">
+                    <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto text-slate-400 border border-slate-100">
+                        <i class="fa-solid fa-heart-pulse text-2xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-700">بانتظار البيانات الحيوية</h3>
+                    <p class="text-xs text-slate-400 max-w-xs mx-auto">أدخل تفاصيل الطول والوزن بالجانب المقابل لتوليد الصورة التخيلية ثلاثية الأبعاد والتقارير الطبية فوراً.</p>
+                </div>
+
+                <div id="resultState" class="hidden space-y-6">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                        <div class="sm:col-span-7 space-y-4">
+                            <div class="p-4 bg-slate-50/70 border border-slate-100 rounded-2xl">
+                                <span class="text-[10px] font-bold text-slate-400 block mb-1">مؤشر كتلة الجسم الحالية (BMI)</span>
+                                <div class="flex items-baseline gap-2">
+                                    <span id="bmiValue" class="text-5xl font-black text-slate-900 tracking-tight">--</span>
+                                    <span id="bmiMessage" class="text-sm font-bold text-emerald-600">--</span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-1">
+                                <div class="relative w-full h-2.5 bg-slate-100 rounded-full flex overflow-visible">
+                                    <div class="w-[18.5%] bg-sky-400 h-full rounded-r-full"></div>
+                                    <div class="w-[25%] bg-emerald-500 h-full"></div>
+                                    <div class="w-[11.5%] bg-amber-500 h-full"></div>
+                                    <div class="w-[45%] bg-rose-500 h-full rounded-l-full"></div>
+                                    <div id="indicatorArrow" class="absolute -top-0.5 w-1.5 h-3.5 bg-slate-950 rounded-xs border border-white transition-all duration-700" style="right: 50%;"></div>
+                                </div>
+                                <div class="flex justify-between text-[9px] font-semibold text-slate-400 px-0.5">
+                                    <span>نقص وزن</span>
+                                    <span>طبيعي</span>
+                                    <span>زيادة</span>
+                                    <span>سمنة مفرطة</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50/40 border border-slate-100/70 rounded-2xl text-center">
+                            <span class="text-[9px] font-bold text-slate-400 mb-2 block uppercase">بنية الجسم المتوقعة</span>
+                            <div id="bodyAvatarContainer" class="w-24 h-32 flex items-center justify-center transition-all duration-500 transform scale-100">
+                                </div>
+                            <span id="avatarLabel" class="text-[11px] font-bold text-slate-600 mt-2 block">--</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3.5 border border-slate-100 rounded-xl bg-white shadow-2xs">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-[11px] font-bold text-slate-400">الوزن المثالي الطبيعي</span>
+                                <i class="fa-solid fa-bullseye text-emerald-500 text-xs"></i>
+                            </div>
+                            <div class="text-base font-black text-slate-800"><span id="idealWeight">--</span> <span class="text-[10px] text-slate-400 font-normal">كجم</span></div>
+                        </div>
+
+                        <div id="goalCard" class="p-3.5 border border-slate-100 rounded-xl bg-white shadow-2xs">
+                            <div class="flex justify-between items-center mb-1">
+                                <span id="goalLabel" class="text-[11px] font-bold text-slate-400">الهدف الموصى به</span>
+                                <i id="goalIcon" class="fa-solid fa-weight-scale text-blue-500 text-xs"></i>
+                            </div>
+                            <div class="text-base font-black text-slate-800"><span id="weightDiff">--</span></div>
+                        </div>
+
+                        <div class="p-3.5 border border-slate-100 rounded-xl bg-white shadow-2xs">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-[11px] font-bold text-slate-400">معدل الأيض اليومي (BMR)</span>
+                                <i class="fa-solid fa-bolt text-amber-500 text-xs"></i>
+                            </div>
+                            <div class="text-base font-black text-slate-800"><span id="bmrValue">--</span> <span class="text-[10px] text-slate-400 font-normal">سعرة</span></div>
+                        </div>
+
+                        <div class="p-3.5 border border-slate-100 rounded-xl bg-white shadow-2xs">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-[11px] font-bold text-slate-400">كتلة الجسم النحيل (LBM)</span>
+                                <i class="fa-solid fa-dumbbell text-purple-500 text-xs"></i>
+                            </div>
+                            <div class="text-base font-black text-slate-800"><span id="lbmValue">--</span> <span class="text-[10px] text-slate-400 font-normal">كجم عضل</span></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="errorMessage" class="hidden p-3 bg-red-50 border border-red-100 text-red-600 rounded-xl text-xs text-center font-medium">
+                    تعذر الاتصال بالسيرفر الداخلي للتحليل، يرجى إعادة المحاولة لاحقاً.
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-6 mb-2 text-center">
+        <p class="text-xs text-slate-400 font-medium tracking-wide">
+            تم التطوير برمجياً بكل حُب بواسطة <span class="font-bold text-slate-700 border-b border-slate-200 pb-0.5">العطاس</span> &copy; 2026
+        </p>
+    </footer>
+
+    <script>
+        // دالة مخصصة لإنشاء ورسم صورة مجسم تخيلي للجسم بناءً على حالتك الصحية (تغيير أبعاد الـ SVG تفاعلياً)
+        function generateBodyAvatar(category, gender) {
+            let bodyWidth = "24"; // النحيف
+            let bodyColor = "#38bdf8"; // أزرق النقص
+            
+            if (category === "وزن طبيعي") {
+                bodyWidth = "30";
+                bodyColor = "#10b981"; // أخضر طبيعي
+            } else if (category === "زيادة في الوزن") {
+                bodyWidth = "38";
+                bodyColor = "#f59e0b"; // برتقالي زيادة
+            } else if (category === "سمنة") {
+                bodyWidth = "48";
+                bodyColor = "#f43f5e"; // أحمر سمنة
+            }
+
+            // رسم ذكي للمجسم البشري بصيغة SVG نقي يتفاعل مباشرة مع حساباتك
+            return `
+                <svg viewBox="0 0 100 150" class="w-full h-full avatar-glow transition-all duration-500" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="25" r="12" fill="${bodyColor}" />
+                    <rect x="47" cy="37" width="6" height="6" fill="${bodyColor}" opacity="0.8"/>
+                    <rect x="${50 - bodyWidth/2}" cy="43" width="${bodyWidth}" height="50" rx="8" fill="${bodyColor}" />
+                    <rect x="${44 - bodyWidth/2}" cy="45" width="5" height="40" rx="2" fill="${bodyColor}" opacity="0.7" />
+                    <rect x="${51 + bodyWidth/2}" cy="45" width="5" height="40" rx="2" fill="${bodyColor}" opacity="0.7" />
+                    <rect x="42" cy="93" width="7" height="45" rx="3" fill="${bodyColor}" />
+                    <rect x="51" cy="93" width="7" height="45" rx="3" fill="${bodyColor}" />
+                </svg>
+            `;
+        }
+
+        document.getElementById('bmiForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            
+            const welcomeState = document.getElementById('welcomeState');
+            const resultState = document.getElementById('resultState');
+            const errorMessage = document.getElementById('errorMessage');
+            const loading = document.getElementById('loading');
+
+            resultState.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+            loading.classList.remove('hidden');
+            welcomeState.classList.add('hidden');
+
+            // تم تعديل الرابط هنا ليكون مساراً نسبياً متوافقاً مع الاستضافة العالمية على Render
+            const apiUrl = `/calculate_bmi?weight=${weight}&height=${height}`;
+
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error('Network response was not ok');
+
+                const data = await response.json();
+                const bmi = parseFloat(data.bmi);
+                const category = data.category;
+
+                // 1. تحديث بيانات الواجهة الرئيسية للـ BMI
+                document.getElementById('bmiValue').innerText = bmi.toFixed(1);
+                document.getElementById('bmiMessage').innerText = category;
+
+                const messageEl = document.getElementById('bmiMessage');
+                messageEl.className = "text-sm font-bold ";
+                
+                let positionPercentage = 50;
+
+                if (bmi < 18.5) {
+                    messageEl.classList.add('text-sky-500');
+                    positionPercentage = (bmi / 18.5) * 18.5;
+                } else if (bmi >= 18.5 && bmi < 25) {
+                    messageEl.classList.add('text-emerald-500');
+                    positionPercentage = 18.5 + ((bmi - 18.5) / 6.5) * 25;
+                } else if (bmi >= 25 && bmi < 30) {
+                    messageEl.classList.add('text-amber-500');
+                    positionPercentage = 43.5 + ((bmi - 25) / 5) * 11.5;
+                } else {
+                    messageEl.classList.add('text-rose-500');
+                    positionPercentage = 55 + Math.min(((bmi - 30) / 10) * 45, 45);
+                }
+
+                document.getElementById('indicatorArrow').style.right = `calc(${positionPercentage}% - 3px)`;
+
+                // 2. تحديث وحقن الصورة التخيلية التفاعلية للجسم
+                document.getElementById('bodyAvatarContainer').innerHTML = generateBodyAvatar(category, gender);
+                document.getElementById('avatarLabel').innerText = `بنية مائلة لـ (${category})`;
+
+                // 3. حساب الإحصائيات المتقدمة الإضافية (لوحة القياس العالمية)
+                const idealWeight = 22.0 * (height * height); // الوزن المثالي المعياري الأوسط لشخص بالغ
+                document.getElementById('idealWeight').innerText = idealWeight.toFixed(1);
+
+                const goalLabel = document.getElementById('goalLabel');
+                const weightDiff = document.getElementById('weightDiff');
+                const goalCard = document.getElementById('goalCard');
+
+                if (bmi < 18.5) {
+                    const diff = idealWeight - weight;
+                    goalLabel.innerText = "الهدف المقترح";
+                    weightDiff.innerHTML = `<span class="text-sky-600">+${diff.toFixed(1)}</span> <span class="text-[10px] text-slate-400 font-normal">كجم زيادة</span>`;
+                } else if (bmi >= 18.5 && bmi < 25) {
+                    goalLabel.innerText = "حالة الاستقرار";
+                    weightDiff.innerHTML = `<span class="text-emerald-600">مثالي ومستقر</span>`;
+                } else {
+                    const diff = weight - idealWeight;
+                    goalLabel.innerText = "الهدف المقترح";
+                    weightDiff.innerHTML = `<span class="text-rose-600">-${diff.toFixed(1)}</span> <span class="text-[10px] text-slate-400 font-normal">كجم نقصان</span>`;
+                }
+
+                // حساب الـ BMR (معدل الأيض في وضع الراحة) معادلة Mifflin-St Jeor
+                // افترضنا العمر الافتراضي الوسطي للشباب 22 سنة لدقة الحسابات
+                let bmr = 0;
+                if (gender === 'male') {
+                    bmr = (10 * weight) + (6.25 * (height * 100)) - (5 * 22) + 5;
+                } else {
+                    bmr = (10 * weight) + (6.25 * (height * 100)) - (5 * 22) - 161;
+                }
+                document.getElementById('bmrValue').innerText = Math.round(bmr);
+
+                // حساب كتلة الجسم اللادهنية النحيفة (LBM) معادلة Boer
+                let lbm = 0;
+                if (gender === 'male') {
+                    lbm = (0.407 * weight) + (0.267 * (height * 100)) - 19.2;
+                } else {
+                    lbm = (0.252 * weight) + (0.473 * (height * 100)) - 48.3;
+                }
+                document.getElementById('lbmValue').innerText = lbm.toFixed(1);
+
+                // كشف لوحة النتائج بالكامل
+                resultState.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error Global Systems:', error);
+                errorMessage.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
